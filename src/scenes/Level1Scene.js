@@ -29,6 +29,8 @@ export default class Level1Scene extends BaseLevelScene {
       height: GAME_CONFIG.HEIGHT,
       cameraMode: CAMERA_MODE.STATIC,
       backgroundColor: COLORS.BACKGROUND_FOREST,
+      // Spawn por defecto: posición inicial del jugador (suelo, lado izquierdo)
+      spawnPoint: { x: 2, y: 8 }, // tile (2, 8) - sobre el suelo izquierdo
     });
   }
 

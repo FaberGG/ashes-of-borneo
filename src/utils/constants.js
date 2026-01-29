@@ -16,7 +16,7 @@ export const DEBUG_CONFIG = {
 
   // Nivel inicial para debug (null = flujo normal desde menú)
   // Opciones: 'Level1Scene', 'Level2Scene', 'Level3Scene', etc.
-  START_SCENE: 'Level1Scene',
+  START_SCENE: 'Level2Scene',
 
   // Spawn point personalizado (null = spawn por defecto del nivel)
   // Ejemplo: { x: 5, y: 8 } (en tiles, no pixels)
@@ -85,16 +85,23 @@ export const CAMERA_MODE = {
 
 /**
  * Configuración base de niveles
- * Cada escena puede sobrescribir estos valores
+ * Siguiendo guía de pixel art: 3-6 pantallas ancho, 2-4 pantallas alto
+ * (960px-1920px ancho, 360px-720px alto en resolución base 320×180)
  */
 export const LEVEL_CONFIG = {
   // Tamaño por defecto (pantalla completa, cámara estática)
   DEFAULT_WIDTH: GAME_CONFIG.WIDTH,
   DEFAULT_HEIGHT: GAME_CONFIG.HEIGHT,
 
-  // Límites para niveles con scroll
-  MAX_WIDTH: GAME_CONFIG.WIDTH * 3,   // Hasta 3 pantallas de ancho
-  MAX_HEIGHT: GAME_CONFIG.HEIGHT * 2, // Hasta 2 pantallas de alto
+  // Límites para niveles con scroll (recomendación pixel art)
+  MIN_WIDTH: GAME_CONFIG.WIDTH,               // 1 pantalla mínimo
+  MIN_HEIGHT: GAME_CONFIG.HEIGHT,             // 1 pantalla mínimo
+  MAX_WIDTH: GAME_CONFIG.WIDTH * 6,           // Hasta 6 pantallas de ancho (1920px base)
+  MAX_HEIGHT: GAME_CONFIG.HEIGHT * 4,         // Hasta 4 pantallas de alto (720px base)
+
+  // Tamaños recomendados típicos (en pantallas)
+  RECOMMENDED_WIDTH_SCREENS: { min: 3, max: 6 },
+  RECOMMENDED_HEIGHT_SCREENS: { min: 2, max: 4 },
 };
 
 export const ABILITIES = {

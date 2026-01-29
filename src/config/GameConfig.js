@@ -31,12 +31,12 @@ const config = {
     },
   },
 
-  // Configuración de renderizado: pixelArt false para textos nítidos
-  // Los sprites se escalarán manualmente para mantener estética pixel art
+  // Configuración de renderizado para pixel art
+  // pixelArt: true mantiene los sprites nítidos sin blur al escalar
   render: {
-    pixelArt: false,
-    antialias: true,
-    roundPixels: false,
+    pixelArt: true,
+    antialias: false,
+    roundPixels: true,
   },
 
   // Escenas del juego

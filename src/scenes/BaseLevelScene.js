@@ -131,6 +131,13 @@ export default class BaseLevelScene extends Phaser.Scene {
   /**
    * Crea el jugador en la posición correcta según de dónde viene
    * Soporta spawn point de debug para testing
+   *
+   * Prioridad de spawn:
+   * 1. DEBUG_CONFIG.CUSTOM_SPAWN (si debug activo)
+   * 2. fromZone (si viene de otra escena)
+   * 3. levelConfig.defaultSpawnZone (zona de transición como spawn por defecto)
+   * 4. levelConfig.spawnPoint (coordenadas personalizadas en tiles)
+   * 5. Posición por defecto (tile 2, 3 tiles arriba del suelo)
    */
   createPlayer(fromZone) {
     let spawnX = TILE_SIZE * 2;
@@ -149,6 +156,19 @@ export default class BaseLevelScene extends Phaser.Scene {
         spawnX = spawn.x;
         spawnY = spawn.y;
       }
+    } else if (this.levelConfig.defaultSpawnZone) {
+      // Usar una zona de transición como spawn por defecto
+      const defaultZone = this.transitionZones.find(z => z.id === this.levelConfig.defaultSpawnZone);
+      if (defaultZone) {
+        const spawn = defaultZone.getSpawnPosition();
+        spawnX = spawn.x;
+        spawnY = spawn.y;
+        console.log(`[SPAWN] Using zone "${this.levelConfig.defaultSpawnZone}" as default spawn`);
+      }
+    } else if (this.levelConfig.spawnPoint) {
+      // Usar spawn point personalizado del nivel (en tiles)
+      spawnX = this.levelConfig.spawnPoint.x * TILE_SIZE;
+      spawnY = this.levelConfig.spawnPoint.y * TILE_SIZE;
     }
 
     // Guardar spawn point para respawn

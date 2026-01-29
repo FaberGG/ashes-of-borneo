@@ -4,15 +4,79 @@ Esta documentación explica cómo crear nuevos niveles para el juego, incluyendo
 
 ## Índice
 
-1. [Estructura Básica de un Nivel](#estructura-básica-de-un-nivel)
-2. [Configuración del Nivel](#configuración-del-nivel)
-3. [Sistema de Coordenadas](#sistema-de-coordenadas)
-4. [Crear Plataformas y Tiles](#crear-plataformas-y-tiles)
-5. [Zonas de Muerte (Obstáculos)](#zonas-de-muerte-obstáculos)
-6. [Zonas de Transición (Entradas/Salidas)](#zonas-de-transición-entradassalidas)
-7. [Configuración de Spawn Point](#configuración-de-spawn-point)
-8. [Debug y Testing](#debug-y-testing)
-9. [Ejemplo Completo](#ejemplo-completo)
+1. [Especificaciones Pixel Art](#especificaciones-pixel-art)
+2. [Estructura Básica de un Nivel](#estructura-básica-de-un-nivel)
+3. [Configuración del Nivel](#configuración-del-nivel)
+4. [Sistema de Coordenadas](#sistema-de-coordenadas)
+5. [Crear Plataformas y Tiles](#crear-plataformas-y-tiles)
+6. [Zonas de Muerte (Obstáculos)](#zonas-de-muerte-obstáculos)
+7. [Zonas de Transición (Entradas/Salidas)](#zonas-de-transición-entradassalidas)
+8. [Configuración de Spawn Point](#configuración-de-spawn-point)
+9. [Debug y Testing](#debug-y-testing)
+10. [Ejemplo Completo](#ejemplo-completo)
+
+---
+
+## Especificaciones Pixel Art
+
+### Resolución Base del Juego
+
+| Aspecto | Valor Base (px) | Valor Escalado (×4) |
+|---------|-----------------|---------------------|
+| **Resolución interna** | 320 × 180 | 1280 × 720 |
+| **Factor de escala** | 1× | 4× |
+
+> ⚠️ **IMPORTANTE**: Todo el diseño debe hacerse pensando en **320×180** como "la cámara". Los valores en el código están escalados ×4.
+
+### Tamaños de Elementos
+
+| Elemento | Tamaño Base | Tamaño Escalado | Constante |
+|----------|-------------|-----------------|-----------|
+| Personaje (sprite) | 16×16 px | 64×64 px | `PLAYER_CONFIG.WIDTH/HEIGHT` |
+| Personaje (hitbox) | 12×14 px | 48×56 px | `PLAYER_CONFIG.HITBOX_WIDTH/HEIGHT` |
+| Tile base | 16×16 px | 64×64 px | `TILE_SIZE` |
+
+### Tamaños Recomendados por Nivel
+
+El jugador siempre ve solo **1 pantalla** (320×180). El nivel se desplaza.
+
+| Aspecto | Mínimo | Recomendado | Máximo |
+|---------|--------|-------------|--------|
+| **Ancho** | 1 pantalla (320px) | 3-6 pantallas (960-1920px) | 6 pantallas (1920px) |
+| **Alto** | 1 pantalla (180px) | 2-4 pantallas (360-720px) | 4 pantallas (720px) |
+
+En valores escalados (×4):
+
+| Aspecto | Mínimo | Recomendado | Máximo |
+|---------|--------|-------------|--------|
+| **Ancho** | 1280px | 3840-7680px | 7680px |
+| **Alto** | 720px | 1440-2880px | 2880px |
+
+### Física del Salto (valores base)
+
+| Métrica | Valor |
+|---------|-------|
+| Salto estándar altura | 3-4 tiles |
+| Salto estándar largo | 4-5 tiles |
+
+### Trampas Temáticas (Bosque en Llamas)
+
+| Trampa | Tamaño Base | Descripción |
+|--------|-------------|-------------|
+| Arbustos venenosos | 16×16 o 32×16 | Espinas, muerte instantánea |
+| Lenguas de fuego | 16×32 (vertical) | Animación cíclica, patrón fijo/variable |
+| Troncos en caída | 32×16 o 48×16 | Empujan, no siempre letales |
+| Humo denso | 16×16 zonas | Reduce visibilidad |
+| Suelo ardiente | 16×16 | Mata tras 0.3s de contacto |
+
+### Regla de Oro
+
+> Si el jugador muere, debe saber **por qué** en menos de **0.5 segundos**.
+> 
+> Por eso:
+> - Colores contrastados
+> - Hitboxes honestas
+> - Animaciones claras
 
 ---
 
@@ -445,13 +509,59 @@ TransitionZone.create(this, {
 
 ## Configuración de Spawn Point
 
+El sistema de spawn tiene una **prioridad** definida:
+
+1. `DEBUG_CONFIG.CUSTOM_SPAWN` (si debug está activo)
+2. `fromZone` (si el jugador viene de otra escena)
+3. `levelConfig.defaultSpawnZone` ⭐ (zona de transición como spawn)
+4. `levelConfig.spawnPoint` (coordenadas en tiles)
+5. Posición por defecto (tile 2, 3 tiles arriba del suelo)
+
+### Método Recomendado: Usar Zona de Transición como Spawn ⭐
+
+La forma más fácil de establecer el spawn igual a la entrada del nivel:
+
+```javascript
+create(data = {}) {
+  this.initLevel(data, {
+    width: GAME_CONFIG.WIDTH,
+    height: GAME_CONFIG.HEIGHT,
+    cameraMode: CAMERA_MODE.STATIC,
+    
+    // El spawn por defecto será en la zona "level2_entry_left"
+    defaultSpawnZone: "level2_entry_left",
+  });
+}
+```
+
+Esto hace que:
+- Al iniciar el nivel directamente (o por debug), el jugador aparece en esa zona
+- Al venir de otro nivel, aparece en la zona correspondiente (comportamiento normal)
+- El respawn por muerte también usa esa posición
+
 ### Spawn Point por Defecto
 
 El spawn point por defecto de cada nivel es:
 - **X**: `TILE_SIZE * 2` (tile 2)
 - **Y**: `levelConfig.height - TILE_SIZE * 3` (3 tiles arriba del suelo)
 
-### Spawn Point Personalizado por Nivel
+### Spawn Point con Coordenadas Personalizadas
+
+Si necesitas un spawn específico que no coincide con ninguna zona:
+
+```javascript
+create(data = {}) {
+  this.initLevel(data, {
+    width: GAME_CONFIG.WIDTH,
+    height: GAME_CONFIG.HEIGHT,
+    
+    // Spawn en tile (5, 8)
+    spawnPoint: { x: 5, y: 8 },
+  });
+}
+```
+
+### Spawn Point Personalizado por Nivel (Método Avanzado)
 
 Para cambiar el spawn por defecto de un nivel, sobrescribir `createPlayer()`:
 

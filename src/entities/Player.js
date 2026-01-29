@@ -224,19 +224,19 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     const jumpJustPressed = Phaser.Input.Keyboard.JustDown(cursors.up) ||
                             Phaser.Input.Keyboard.JustDown(cursors.space);
 
-    // Iniciar salto
-    if (jumpJustPressed && this.jumpsAvailable > 0) {
-      // Doble salto (en el aire con habilidad)
-      if (!this.isOnGround && this.abilities.doubleJump) {
-        this.performDoubleJump(cursors);
-        return;
-      }
-
+    // Iniciar salto - SOLO si está en el suelo
+    if (jumpJustPressed && this.isOnGround) {
       // Salto normal - iniciar con velocidad mínima
       this.setVelocityY(PLAYER_CONFIG.JUMP_VELOCITY_MIN);
       this.isJumping = true;
       this.jumpStartTime = this.scene.time.now;
       this.jumpsAvailable--;
+    }
+
+    // Doble salto - SOLO si tiene la habilidad y está en el aire
+    if (jumpJustPressed && !this.isOnGround && this.abilities.doubleJump && this.jumpsAvailable > 0) {
+      this.performDoubleJump(cursors);
+      return;
     }
 
     // Mantener salto - aumentar altura mientras se mantiene presionado
