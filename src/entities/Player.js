@@ -30,6 +30,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.dashCooldownActive = false;
     this.slowMotionActive = false;
 
+    // Estado del salto variable
+    this.isJumping = false;
+    this.jumpStartTime = 0;
+
     // Crear representación visual temporal (placeholder)
     this.createPlaceholder();
   }
@@ -50,25 +54,27 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   createPlaceholder() {
-    // Placeholder visual hasta tener sprites
+    // Placeholder visual hasta tener sprites (cuadrado 16x16 escalado)
+    const size = PLAYER_CONFIG.WIDTH; // 16 * SCALE = 64px (cuadrado)
+
     const graphics = this.scene.add.graphics();
+
+    // Fondo naranja (cuerpo)
     graphics.fillStyle(0xff6b35, 1);
-    graphics.fillRect(
-      -PLAYER_CONFIG.WIDTH / 2,
-      -PLAYER_CONFIG.HEIGHT / 2,
-      PLAYER_CONFIG.WIDTH,
-      PLAYER_CONFIG.HEIGHT
-    );
+    graphics.fillRect(0, 0, size, size);
+
+    // Indicador de dirección (línea al frente)
+    graphics.fillStyle(0x00ff00, 1); // Verde para indicar "frente"
+    graphics.fillRect(size - 8, size / 2 - 4, 8, 8);
 
     // Crear textura del placeholder
-    graphics.generateTexture(
-      "player_placeholder",
-      PLAYER_CONFIG.WIDTH,
-      PLAYER_CONFIG.HEIGHT
-    );
+    graphics.generateTexture("player_placeholder", size, size);
     graphics.destroy();
 
     this.setTexture("player_placeholder");
+
+    // Asegurar que el display size sea cuadrado
+    this.setDisplaySize(size, size);
   }
 
   update(cursors) {
@@ -98,6 +104,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     // Resetear saltos cuando toca el suelo
     if (this.isOnGround && !wasOnGround) {
       this.jumpsAvailable = this.abilities.doubleJump ? 2 : 1;
+      this.isJumping = false; // Resetear estado de salto variable
     }
   }
 
@@ -119,21 +126,52 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   handleJump(cursors) {
-    // Detectar presión de salto (JustDown para evitar saltos repetidos)
-    if (
-      Phaser.Input.Keyboard.JustDown(cursors.up) ||
-      Phaser.Input.Keyboard.JustDown(cursors.space)
-    ) {
-      if (this.jumpsAvailable > 0) {
-        // Doble salto con movimiento horizontal
-        if (!this.isOnGround && this.abilities.doubleJump) {
-          this.performDoubleJump(cursors);
-        } else {
-          // Salto normal
-          this.setVelocityY(PLAYER_CONFIG.JUMP_VELOCITY);
-          this.jumpsAvailable--;
-        }
+    const jumpPressed = cursors.up.isDown || cursors.space.isDown;
+    const jumpJustPressed = Phaser.Input.Keyboard.JustDown(cursors.up) ||
+                            Phaser.Input.Keyboard.JustDown(cursors.space);
+
+    // Iniciar salto
+    if (jumpJustPressed && this.jumpsAvailable > 0) {
+      // Doble salto (en el aire con habilidad)
+      if (!this.isOnGround && this.abilities.doubleJump) {
+        this.performDoubleJump(cursors);
+        return;
       }
+
+      // Salto normal - iniciar con velocidad mínima
+      this.setVelocityY(PLAYER_CONFIG.JUMP_VELOCITY_MIN);
+      this.isJumping = true;
+      this.jumpStartTime = this.scene.time.now;
+      this.jumpsAvailable--;
+    }
+
+    // Mantener salto - aumentar altura mientras se mantiene presionado
+    if (this.isJumping && jumpPressed) {
+      const holdDuration = this.scene.time.now - this.jumpStartTime;
+
+      if (holdDuration < PLAYER_CONFIG.JUMP_HOLD_TIME) {
+        // Interpolar entre velocidad mínima y máxima según tiempo presionado
+        const progress = holdDuration / PLAYER_CONFIG.JUMP_HOLD_TIME;
+        const velocity = Phaser.Math.Linear(
+          PLAYER_CONFIG.JUMP_VELOCITY_MIN,
+          PLAYER_CONFIG.JUMP_VELOCITY_MAX,
+          progress
+        );
+        this.setVelocityY(velocity);
+      } else {
+        // Tiempo máximo alcanzado
+        this.isJumping = false;
+      }
+    }
+
+    // Soltar el botón - terminar el salto variable
+    if (this.isJumping && !jumpPressed) {
+      this.isJumping = false;
+    }
+
+    // Cancelar salto si empieza a caer (golpeó algo arriba)
+    if (this.isJumping && this.body.velocity.y > 0) {
+      this.isJumping = false;
     }
   }
 

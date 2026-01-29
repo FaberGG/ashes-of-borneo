@@ -31,7 +31,12 @@ export const PLAYER_CONFIG = {
   // Física (escalada para la nueva resolución)
   GRAVITY: 600 * SPRITE_SCALE,
   WALK_SPEED: 80 * SPRITE_SCALE,
-  JUMP_VELOCITY: -250 * SPRITE_SCALE,
+
+  // Salto variable (mantener botón = más altura)
+  JUMP_VELOCITY_MIN: -150 * SPRITE_SCALE,  // Salto mínimo (soltar rápido)
+  JUMP_VELOCITY_MAX: -168 * SPRITE_SCALE,  // Salto máximo (reducido 40%)
+  JUMP_HOLD_TIME: 350,                      // Tiempo máximo para mantener (ms) - más tolerante
+  JUMP_VELOCITY: -160 * SPRITE_SCALE,       // Legacy (para doble salto)
 
   // Habilidades (escaladas)
   DOUBLE_JUMP_VELOCITY: -200 * SPRITE_SCALE,
@@ -50,12 +55,26 @@ export const PLAYER_CONFIG = {
 // Tile size escalado
 export const TILE_SIZE = 16 * SPRITE_SCALE;
 
+/**
+ * Configuración de cámara para niveles
+ */
+export const CAMERA_MODE = {
+  STATIC: "static",     // Cámara fija, nivel del tamaño de pantalla
+  FOLLOW: "follow",     // Cámara sigue al jugador, nivel más grande
+};
+
+/**
+ * Configuración base de niveles
+ * Cada escena puede sobrescribir estos valores
+ */
 export const LEVEL_CONFIG = {
-  // Tamaño de los niveles en píxeles (ya no se usa para scroll)
-  MIN_WIDTH: GAME_CONFIG.WIDTH,
-  MAX_WIDTH: GAME_CONFIG.WIDTH,
-  MIN_HEIGHT: GAME_CONFIG.HEIGHT,
-  MAX_HEIGHT: GAME_CONFIG.HEIGHT,
+  // Tamaño por defecto (pantalla completa, cámara estática)
+  DEFAULT_WIDTH: GAME_CONFIG.WIDTH,
+  DEFAULT_HEIGHT: GAME_CONFIG.HEIGHT,
+
+  // Límites para niveles con scroll
+  MAX_WIDTH: GAME_CONFIG.WIDTH * 3,   // Hasta 3 pantallas de ancho
+  MAX_HEIGHT: GAME_CONFIG.HEIGHT * 2, // Hasta 2 pantallas de alto
 };
 
 export const ABILITIES = {

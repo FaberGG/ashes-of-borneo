@@ -4,48 +4,47 @@ import { TILE_SIZE, COLORS } from "../utils/constants.js";
  * Platform - Plataforma estática
  * Representa bloques/plataformas del nivel
  */
-export default class Platform extends Phaser.Physics.Arcade.Sprite {
+export default class Platform extends Phaser.Physics.Arcade.Image {
   constructor(scene, x, y, width = TILE_SIZE, height = TILE_SIZE) {
-    super(scene, x, y);
+    // Crear textura antes de llamar al constructor
+    const key = Platform.getOrCreateTexture(scene, width, height);
+
+    // Llamar constructor con la textura ya creada
+    super(scene, x, y, key);
 
     this.scene = scene;
     this.platformWidth = width;
     this.platformHeight = height;
 
+    // Configurar origen ANTES de añadir al scene
+    this.setOrigin(0, 0);
+
     // Añadir al scene y físicas
     scene.add.existing(this);
     scene.physics.add.existing(this, true); // true = static body
 
-    // Configurar propiedades
-    this.setupPlatform();
-
-    // Crear representación visual temporal
-    this.createPlaceholder();
+    // Configurar el cuerpo físico
+    this.body.setSize(width, height);
+    this.body.setOffset(0, 0);
   }
 
-  setupPlatform() {
-    this.setSize(this.platformWidth, this.platformHeight);
-    this.setOrigin(0, 0);
-  }
+  static getOrCreateTexture(scene, width, height) {
+    const key = `platform_${width}x${height}`;
 
-  createPlaceholder() {
-    // Placeholder visual hasta tener sprites
-    const graphics = this.scene.add.graphics();
-    graphics.fillStyle(COLORS.PLATFORM, 1);
-    graphics.fillRect(0, 0, this.platformWidth, this.platformHeight);
+    if (!scene.textures.exists(key)) {
+      const graphics = scene.add.graphics();
+      graphics.fillStyle(COLORS.PLATFORM, 1);
+      graphics.fillRect(0, 0, width, height);
 
-    // Borde para visibilidad
-    graphics.lineStyle(1, 0x1a3a2e, 1);
-    graphics.strokeRect(0, 0, this.platformWidth, this.platformHeight);
+      // Borde para visibilidad
+      graphics.lineStyle(1, 0x1a3a2e, 1);
+      graphics.strokeRect(0, 0, width, height);
 
-    // Crear textura única para esta plataforma
-    const key = `platform_${this.platformWidth}x${this.platformHeight}`;
-    if (!this.scene.textures.exists(key)) {
-      graphics.generateTexture(key, this.platformWidth, this.platformHeight);
+      graphics.generateTexture(key, width, height);
+      graphics.destroy();
     }
-    graphics.destroy();
 
-    this.setTexture(key);
+    return key;
   }
 
   /**

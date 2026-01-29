@@ -1,87 +1,45 @@
 import {
   SCENES,
   COLORS,
-  TILE_SIZE,
   GAME_CONFIG,
+  CAMERA_MODE,
 } from "../utils/constants.js";
-import Player from "../entities/Player.js";
-import Platform from "../objects/Platform.js";
-import InputManager from "../managers/InputManager.js";
+import BaseLevelScene from "./BaseLevelScene.js";
+import TransitionZone, { ZONE_POSITION } from "../objects/TransitionZone.js";
 
 /**
- * Level3Scene - Tercer nivel
+ * Level3Scene - Tercer nivel (cámara estática)
  */
-export default class Level3Scene extends Phaser.Scene {
+export default class Level3Scene extends BaseLevelScene {
   constructor() {
     super({ key: SCENES.LEVEL_3 });
   }
 
-  create() {
-    this.setupWorld();
-    this.createPlatforms();
-    this.player = this.createPlayer();
-    this.inputManager = new InputManager(this);
-    this.setupCollisions();
-
-    this.cameras.main.fadeIn(500);
-  }
-
-  setupWorld() {
-    const levelWidth = GAME_CONFIG.WIDTH;
-    const levelHeight = GAME_CONFIG.HEIGHT;
-
-    this.physics.world.setBounds(0, 0, levelWidth, levelHeight);
-    this.cameras.main.setBackgroundColor(COLORS.BACKGROUND_FOREST);
-  }
-
-  createPlatforms() {
-    this.platforms = this.physics.add.staticGroup();
-
-    // Suelo completo
-    const tilesCount = Math.ceil(GAME_CONFIG.WIDTH / TILE_SIZE);
-    for (let i = 0; i < tilesCount; i++) {
-      const platform = Platform.create(
-        this,
-        i * TILE_SIZE,
-        GAME_CONFIG.HEIGHT - TILE_SIZE
-      );
-      this.platforms.add(platform);
-    }
-  }
-
-  createPlayer() {
-    const player = new Player(
-      this,
-      TILE_SIZE * 2,
-      GAME_CONFIG.HEIGHT - TILE_SIZE * 3
-    );
-    return player;
-  }
-
-  setupCollisions() {
-    this.physics.add.collider(this.player, this.platforms);
-  }
-
-  update() {
-    const cursors = this.inputManager.getCursors();
-    this.player.update(cursors);
-
-    // Al llegar al borde izquierdo, volver al nivel 2
-    if (this.player.x <= TILE_SIZE) {
-      this.changeLevel(SCENES.LEVEL_2);
-    }
-
-    // Reiniciar nivel con R
-    if (this.inputManager.isRestartPressed()) {
-      this.scene.restart();
-    }
-  }
-
-  changeLevel(targetScene) {
-    this.physics.pause();
-    this.cameras.main.fadeOut(300);
-    this.time.delayedCall(300, () => {
-      this.scene.start(targetScene);
+  create(data = {}) {
+    // Configuración del nivel: cámara estática
+    this.initLevel(data, {
+      width: GAME_CONFIG.WIDTH,
+      height: GAME_CONFIG.HEIGHT,
+      cameraMode: CAMERA_MODE.STATIC,
+      backgroundColor: COLORS.BACKGROUND_FOREST,
     });
+  }
+
+  /**
+   * Define las zonas de transición del nivel
+   */
+  createTransitionZones() {
+    this.transitionZones = [];
+
+    // Entrada desde Level2 - pared izquierda
+    const entryFromLevel2 = TransitionZone.create(this, {
+      id: "level3_entry_left",
+      position: ZONE_POSITION.LEFT,
+      offset: 8,
+      size: 3,
+      targetScene: SCENES.LEVEL_2,
+      targetZoneId: "level2_exit_right",
+    });
+    this.transitionZones.push(entryFromLevel2);
   }
 }

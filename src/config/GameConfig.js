@@ -27,7 +27,7 @@ const config = {
     default: "arcade",
     arcade: {
       gravity: { y: 600 * GAME_CONFIG.SCALE },
-      debug: false, // Cambiar a true para ver hitboxes
+      debug: true, // Activado para ver hitboxes (verde = cuerpo, amarillo = velocidad)
     },
   },
 
