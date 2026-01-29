@@ -1,4 +1,4 @@
-import { SCENES, COLORS } from "../utils/constants.js";
+import { SCENES, COLORS, DEBUG_CONFIG } from "../utils/constants.js";
 
 /**
  * MenuScene - Pantalla de inicio del juego
@@ -10,6 +10,13 @@ export default class MenuScene extends Phaser.Scene {
   }
 
   create() {
+    // Debug: saltar menú e ir directo al nivel configurado
+    if (DEBUG_CONFIG.ENABLED && DEBUG_CONFIG.SKIP_MENU && DEBUG_CONFIG.START_SCENE) {
+      console.log(`[DEBUG] Saltando menú, iniciando: ${DEBUG_CONFIG.START_SCENE}`);
+      this.scene.start(DEBUG_CONFIG.START_SCENE);
+      return;
+    }
+
     const { width, height } = this.cameras.main;
 
     // Fondo
@@ -94,10 +101,15 @@ export default class MenuScene extends Phaser.Scene {
     this.input.keyboard.off("keydown-ENTER", this.startGame, this);
     this.input.keyboard.off("keydown-SPACE", this.startGame, this);
 
-    // Transición al primer nivel
+    // Determinar nivel inicial
+    const startScene = (DEBUG_CONFIG.ENABLED && DEBUG_CONFIG.START_SCENE)
+      ? DEBUG_CONFIG.START_SCENE
+      : SCENES.LEVEL_1;
+
+    // Transición al nivel
     this.cameras.main.fade(300, 0, 0, 0);
     this.time.delayedCall(300, () => {
-      this.scene.start(SCENES.LEVEL_1);
+      this.scene.start(startScene);
     });
   }
 }

@@ -32,14 +32,14 @@ export default class Level2Scene extends BaseLevelScene {
   createTransitionZones() {
     this.transitionZones = [];
 
-    // Entrada desde Level1 - pared izquierda
+    // Entrada desde Level1 - pared izquierda (parte superior, coincide con salida de Level1)
     const entryFromLevel1 = TransitionZone.create(this, {
-      id: "level2_entry_left",
-      position: ZONE_POSITION.LEFT,
-      offset: 8,
+      id: "level2_entry_right",
+      position: ZONE_POSITION.RIGHT ,
+      offset: 1,  // Coincide con la salida de Level1
       size: 3,
       targetScene: SCENES.LEVEL_1,
-      targetZoneId: "level1_exit_right",
+      targetZoneId: "level1_exit_top_left",
     });
     this.transitionZones.push(entryFromLevel1);
 

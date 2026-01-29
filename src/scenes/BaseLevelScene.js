@@ -3,6 +3,9 @@ import {
   TILE_SIZE,
   GAME_CONFIG,
   CAMERA_MODE,
+  DEATH_CONFIG,
+  DEATH_TYPE,
+  DEBUG_CONFIG,
 } from "../utils/constants.js";
 import Player from "../entities/Player.js";
 import Platform from "../objects/Platform.js";
@@ -37,14 +40,17 @@ export default class BaseLevelScene extends Phaser.Scene {
 
     this.isTransitioning = false;
     this.transitionZones = [];
+    this.deathZones = [];
 
     this.setupWorld();
     this.setupCamera();
     this.createPlatforms();
+    this.createDeathZones();
     this.createTransitionZones();
     this.player = this.createPlayer(data.fromZone);
     this.inputManager = new InputManager(this);
     this.setupCollisions();
+    this.setupDeathHandling();
 
     this.cameras.main.fadeIn(500);
   }
@@ -124,12 +130,19 @@ export default class BaseLevelScene extends Phaser.Scene {
 
   /**
    * Crea el jugador en la posición correcta según de dónde viene
+   * Soporta spawn point de debug para testing
    */
   createPlayer(fromZone) {
     let spawnX = TILE_SIZE * 2;
     let spawnY = this.levelConfig.height - TILE_SIZE * 3;
 
-    if (fromZone) {
+    // Debug: usar spawn point personalizado si está configurado
+    if (DEBUG_CONFIG.ENABLED && DEBUG_CONFIG.CUSTOM_SPAWN) {
+      spawnX = DEBUG_CONFIG.CUSTOM_SPAWN.x * TILE_SIZE;
+      spawnY = DEBUG_CONFIG.CUSTOM_SPAWN.y * TILE_SIZE;
+      console.log(`[DEBUG] Custom spawn: tile (${DEBUG_CONFIG.CUSTOM_SPAWN.x}, ${DEBUG_CONFIG.CUSTOM_SPAWN.y})`);
+    } else if (fromZone) {
+      // Si viene de otra escena, aparecer en la zona correspondiente
       const entryZone = this.transitionZones.find(z => z.id === fromZone);
       if (entryZone) {
         const spawn = entryZone.getSpawnPosition();
@@ -137,6 +150,9 @@ export default class BaseLevelScene extends Phaser.Scene {
         spawnY = spawn.y;
       }
     }
+
+    // Guardar spawn point para respawn
+    this.spawnPoint = { x: spawnX, y: spawnY };
 
     const player = new Player(this, spawnX, spawnY);
 
@@ -198,6 +214,111 @@ export default class BaseLevelScene extends Phaser.Scene {
       width: this.levelConfig.width,
       height: this.levelConfig.height,
     };
+  }
+
+  /**
+   * Crea las zonas de muerte del nivel
+   * PUEDE ser sobrescrito por las escenas hijas
+   */
+  createDeathZones() {
+    this.deathZones = [];
+  }
+
+  /**
+   * Crea una zona de muerte por caída (vacío)
+   * @param {number} x - Posición X (en pixels)
+   * @param {number} y - Posición Y (en pixels)
+   * @param {number} width - Ancho (en pixels)
+   * @param {number} height - Alto (en pixels)
+   */
+  createFallZone(x, y, width, height) {
+    const zone = this.add.zone(x + width / 2, y + height / 2, width, height);
+    this.physics.add.existing(zone, true);
+    zone.deathType = DEATH_TYPE.FALL;
+    this.deathZones.push(zone);
+
+    // Debug visual
+    if (this.physics.world.drawDebug) {
+      const graphics = this.add.graphics();
+      graphics.fillStyle(0xff0000, 0.3);
+      graphics.fillRect(x, y, width, height);
+    }
+
+    return zone;
+  }
+
+  /**
+   * Crea una zona de muerte por fuego
+   */
+  createBurnZone(x, y, width, height) {
+    const zone = this.add.zone(x + width / 2, y + height / 2, width, height);
+    this.physics.add.existing(zone, true);
+    zone.deathType = DEATH_TYPE.BURN;
+    this.deathZones.push(zone);
+
+    // Debug visual
+    if (this.physics.world.drawDebug) {
+      const graphics = this.add.graphics();
+      graphics.fillStyle(0xff6600, 0.3);
+      graphics.fillRect(x, y, width, height);
+    }
+
+    return zone;
+  }
+
+  /**
+   * Crea una zona de muerte por espinas
+   */
+  createSpikeZone(x, y, width, height) {
+    const zone = this.add.zone(x + width / 2, y + height / 2, width, height);
+    this.physics.add.existing(zone, true);
+    zone.deathType = DEATH_TYPE.SPIKE;
+    this.deathZones.push(zone);
+
+    // Debug visual
+    if (this.physics.world.drawDebug) {
+      const graphics = this.add.graphics();
+      graphics.fillStyle(0x00ff00, 0.3);
+      graphics.fillRect(x, y, width, height);
+    }
+
+    return zone;
+  }
+
+  /**
+   * Configura el manejo de muerte del jugador
+   */
+  setupDeathHandling() {
+    // Escuchar evento de muerte del jugador
+    this.events.on("playerDeath", (deathType) => {
+      this.handlePlayerDeath(deathType);
+    });
+
+    // Configurar colisiones con zonas de muerte
+    this.deathZones.forEach(zone => {
+      this.physics.add.overlap(this.player, zone, () => {
+        this.player.die(zone.deathType);
+      });
+    });
+  }
+
+  /**
+   * Maneja la muerte del jugador
+   */
+  handlePlayerDeath(deathType) {
+    // Respawnear después de un delay
+    this.time.delayedCall(DEATH_CONFIG.RESPAWN_DELAY, () => {
+      this.respawnPlayer();
+    });
+  }
+
+  /**
+   * Respawnea al jugador en el spawn point
+   */
+  respawnPlayer() {
+    if (this.player && this.spawnPoint) {
+      this.player.respawn(this.spawnPoint.x, this.spawnPoint.y);
+    }
   }
 }
 

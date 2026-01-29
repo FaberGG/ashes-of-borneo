@@ -6,6 +6,26 @@
 // Factor de escala para sprites pixel art
 const SPRITE_SCALE = 4;
 
+/**
+ * Configuración de DEBUG
+ * Cambiar estos valores para testing rápido
+ */
+export const DEBUG_CONFIG = {
+  // Activar modo debug (muestra hitboxes, zonas de muerte, etc.)
+  ENABLED: true,
+
+  // Nivel inicial para debug (null = flujo normal desde menú)
+  // Opciones: 'Level1Scene', 'Level2Scene', 'Level3Scene', etc.
+  START_SCENE: 'Level1Scene',
+
+  // Spawn point personalizado (null = spawn por defecto del nivel)
+  // Ejemplo: { x: 5, y: 8 } (en tiles, no pixels)
+  CUSTOM_SPAWN: null,
+
+  // Saltar menú e ir directo al nivel
+  SKIP_MENU: true,
+};
+
 export const GAME_CONFIG = {
   // Resolución base del juego (lógica pixel art)
   BASE_WIDTH: 320,
@@ -81,6 +101,36 @@ export const ABILITIES = {
   DOUBLE_JUMP: "doubleJump",
   DASH: "dash",
   SLOW_MOTION: "slowMotion",
+};
+
+/**
+ * Tipos de muerte del jugador
+ */
+export const DEATH_TYPE = {
+  FALL: "fall",         // Caída al vacío
+  BURN: "burn",         // Quemado
+  SPIKE: "spike",       // Espinas venenosas
+};
+
+/**
+ * Estados del jugador
+ */
+export const PLAYER_STATE = {
+  IDLE: "idle",
+  WALKING: "walking",
+  JUMPING: "jumping",
+  FALLING: "falling",
+  SLEEPING: "sleeping", // Estado al hacer respawn
+  DEAD: "dead",
+};
+
+/**
+ * Configuración de muerte y respawn
+ */
+export const DEATH_CONFIG = {
+  RESPAWN_DELAY: 500,       // Delay antes de respawnear (ms)
+  SLEEP_DURATION: 800,      // Duración del estado sleeping (ms)
+  FALL_DEATH_Y_OFFSET: 100, // Offset Y para detectar caída al vacío
 };
 
 export const COLORS = {

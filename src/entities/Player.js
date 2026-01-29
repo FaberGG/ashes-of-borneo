@@ -1,4 +1,4 @@
-import { PLAYER_CONFIG, ABILITIES } from "../utils/constants.js";
+import { PLAYER_CONFIG, ABILITIES, PLAYER_STATE, DEATH_CONFIG } from "../utils/constants.js";
 
 /**
  * Player - Entidad del jugador (Orangután)
@@ -34,8 +34,13 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.isJumping = false;
     this.jumpStartTime = 0;
 
+    // Estado de vida del jugador
+    this.state = PLAYER_STATE.IDLE;
+    this.isAlive = true;
+
     // Crear representación visual temporal (placeholder)
     this.createPlaceholder();
+    this.createSleepingPlaceholder();
   }
 
   setupPhysics() {
@@ -77,7 +82,96 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.setDisplaySize(size, size);
   }
 
+  createSleepingPlaceholder() {
+    // Placeholder para estado sleeping (color más oscuro con "Z")
+    const size = PLAYER_CONFIG.WIDTH;
+
+    if (!this.scene.textures.exists("player_sleeping")) {
+      const graphics = this.scene.add.graphics();
+
+      // Fondo naranja oscuro (dormido)
+      graphics.fillStyle(0xcc5522, 1);
+      graphics.fillRect(0, 0, size, size);
+
+      // Indicador de "Z" (dormido)
+      graphics.fillStyle(0xffffff, 1);
+      graphics.fillRect(size / 2 - 8, size / 4, 16, 4);
+      graphics.fillRect(size / 2, size / 4, 4, 12);
+      graphics.fillRect(size / 2 - 8, size / 4 + 12, 16, 4);
+
+      graphics.generateTexture("player_sleeping", size, size);
+      graphics.destroy();
+    }
+  }
+
+  /**
+   * Mata al jugador
+   * @param {string} deathType - Tipo de muerte (DEATH_TYPE)
+   */
+  die(deathType) {
+    if (!this.isAlive) return;
+
+    this.isAlive = false;
+    this.state = PLAYER_STATE.DEAD;
+
+    // Detener movimiento
+    this.setVelocity(0, 0);
+    this.body.enable = false;
+
+    // Efecto visual de muerte (parpadeo)
+    this.scene.tweens.add({
+      targets: this,
+      alpha: 0,
+      duration: 100,
+      yoyo: true,
+      repeat: 2,
+      onComplete: () => {
+        // Emitir evento para que la escena maneje el respawn
+        this.scene.events.emit("playerDeath", deathType);
+      }
+    });
+  }
+
+  /**
+   * Respawnea al jugador en una posición
+   * @param {number} x - Posición X
+   * @param {number} y - Posición Y
+   */
+  respawn(x, y) {
+    // Mover a posición de spawn
+    this.setPosition(x, y);
+    this.setVelocity(0, 0);
+
+    // Activar estado sleeping
+    this.state = PLAYER_STATE.SLEEPING;
+    this.isAlive = true;
+    this.body.enable = true;
+    this.alpha = 1;
+
+    // Mostrar sprite sleeping
+    this.setTexture("player_sleeping");
+
+    // Después de un tiempo, volver al estado normal
+    this.scene.time.delayedCall(DEATH_CONFIG.SLEEP_DURATION, () => {
+      this.wakeUp();
+    });
+  }
+
+  /**
+   * Despierta al jugador del estado sleeping
+   */
+  wakeUp() {
+    this.state = PLAYER_STATE.IDLE;
+    this.setTexture("player_placeholder");
+
+    // Resetear saltos
+    this.jumpsAvailable = this.abilities.doubleJump ? 2 : 1;
+    this.isJumping = false;
+  }
+
   update(cursors) {
+    // No actualizar si está muerto o durmiendo
+    if (!this.isAlive || this.state === PLAYER_STATE.SLEEPING) return;
     // Verificar si está en el suelo
     this.checkGroundStatus();
 
