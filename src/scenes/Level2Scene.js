@@ -31,7 +31,7 @@ export default class Level2Scene extends BaseLevelScene {
 
     /**
      * Crea las plataformas del nivel
-     * */
+     * * */
 
 
     createPlatforms() {

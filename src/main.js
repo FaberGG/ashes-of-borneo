@@ -5,8 +5,8 @@ import config from "./config/GameConfig.js";
  * Inicializa Phaser con la configuración
  */
 window.addEventListener("load", () => {
-  const game = new Phaser.Game(config);
+    const game = new Phaser.Game(config);
 
-  // Guardar referencia global para debugging (opcional)
-  window.game = game;
+    // Guardar referencia global para debugging (opcional)
+    window.game = game;
 });
