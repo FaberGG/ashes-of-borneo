@@ -10,9 +10,25 @@ export default class BootScene extends Phaser.Scene {
     }
 
     preload() {
-        // Aquí se cargarían los assets cuando estén disponibles
-        // Por ahora, solo mostramos un texto de carga
+        // Mostrar texto de carga
         this.createLoadingText();
+
+        // Cargar tilesets
+        this.load.image('floor1', 'assets/tileset/floor1.png');
+        this.load.image('floor2', 'assets/tileset/floor2.png');
+
+        // Cargar sprites del jugador (mono)
+        this.load.image('monkey_run1', 'assets/sprites/monkey/monkeyrun1.png');
+        this.load.image('monkey_run2', 'assets/sprites/monkey/monkeyrun2.png');
+        this.load.image('monkey_run3', 'assets/sprites/monkey/monkeyrun3.png');
+
+        // Cargar sprites de espinas
+        this.load.image('spikes1', 'assets/sprites/leaves/spikes1.png');
+        this.load.image('spikes2', 'assets/sprites/leaves/spikes2.png');
+        this.load.image('spikes3', 'assets/sprites/leaves/spikes3.png');
+
+        // Cargar fondos
+        this.load.image('bg_scene1', 'assets/background/scene1bg.png');
     }
 
     createLoadingText() {

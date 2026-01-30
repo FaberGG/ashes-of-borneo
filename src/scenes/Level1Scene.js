@@ -32,6 +32,17 @@ export default class Level1Scene extends BaseLevelScene {
             // Spawn por defecto: posición inicial del jugador (suelo, lado izquierdo)
             spawnPoint: {x: 2, y: 8}, // tile (2, 8) - sobre el suelo izquierdo
         });
+        
+        // Agregar imagen de fondo
+        if (this.textures.exists('bg_scene1')) {
+            const bg = this.add.image(0, 0, 'bg_scene1');
+            bg.setOrigin(0, 0);
+            bg.setDisplaySize(GAME_CONFIG.WIDTH, GAME_CONFIG.HEIGHT);
+            bg.setDepth(-100);
+            bg.setAlpha(0.4); // Opacidad reducida ejecuta discor
+            // dev y donde ejecuto eso joven
+
+        }
     }
 
     /**

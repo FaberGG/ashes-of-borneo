@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Juego de plataformas donde un orangután escapa de su bosque en llamas",
   "scripts": {
-    "dev": "npx http-server -p 8080 -c-1",
+    "dev": "npx http-server -a 0.0.0.0 -p 8080 -c-1",
     "start": "npx http-server -p 8000"
   },
   "keywords": [

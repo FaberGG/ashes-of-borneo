@@ -4,6 +4,7 @@ import MenuScene from "../scenes/MenuScene.js";
 import Level1Scene from "../scenes/Level1Scene.js";
 import Level2Scene from "../scenes/Level2Scene.js";
 import Level3Scene from "../scenes/Level3Scene.js";
+import Level4Scene from "../scenes/Level4Scene.js";
 
 /**
  * Configuración principal del juego Phaser
@@ -40,7 +41,7 @@ const config = {
     },
 
     // Escenas del juego
-    scene: [BootScene, MenuScene, Level1Scene, Level2Scene, Level3Scene],
+    scene: [BootScene, MenuScene, Level1Scene, Level2Scene, Level3Scene, Level4Scene],
 };
 
 export default config;

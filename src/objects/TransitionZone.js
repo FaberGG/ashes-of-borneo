@@ -122,9 +122,10 @@ export default class TransitionZone extends Phaser.GameObjects.Zone {
 
     /**
      * Calcula la posición de spawn del jugador al entrar por esta zona
+     * Soporta spawnOffset para ajustar la posición de spawn
      */
     getSpawnPosition() {
-        const {position, offset = 0, size = 2} = this.config;
+        const {position, offset = 0, size = 2, spawnOffset = {x: 0, y: 0}} = this.config;
         const {width: levelWidth, height: levelHeight} = this.levelSize;
         const offsetPx = offset * TILE_SIZE;
         const sizePx = size * TILE_SIZE;
@@ -133,29 +134,33 @@ export default class TransitionZone extends Phaser.GameObjects.Zone {
         // El jugador aparece fuera de la zona de transición (2.5 tiles del borde)
         const spawnDistance = TILE_SIZE * 2.5;
 
+        // Offset adicional en tiles
+        const extraOffsetX = (spawnOffset.x || 0) * TILE_SIZE;
+        const extraOffsetY = (spawnOffset.y || 0) * TILE_SIZE;
+
         switch (position) {
             case ZONE_POSITION.LEFT:
                 return {
-                    x: spawnDistance,
-                    y: offsetPx + centerOffset,
+                    x: spawnDistance + extraOffsetX,
+                    y: offsetPx + centerOffset + extraOffsetY,
                 };
 
             case ZONE_POSITION.RIGHT:
                 return {
-                    x: levelWidth - spawnDistance,
-                    y: offsetPx + centerOffset,
+                    x: levelWidth - spawnDistance + extraOffsetX,
+                    y: offsetPx + centerOffset + extraOffsetY,
                 };
 
             case ZONE_POSITION.TOP:
                 return {
-                    x: offsetPx + centerOffset,
-                    y: spawnDistance,
+                    x: offsetPx + centerOffset + extraOffsetX,
+                    y: spawnDistance + extraOffsetY,
                 };
 
             case ZONE_POSITION.BOTTOM:
                 return {
-                    x: offsetPx + centerOffset,
-                    y: levelHeight - spawnDistance,
+                    x: offsetPx + centerOffset + extraOffsetX,
+                    y: levelHeight - spawnDistance + extraOffsetY,
                 };
 
             default:

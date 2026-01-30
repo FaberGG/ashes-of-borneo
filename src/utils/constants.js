@@ -16,7 +16,7 @@ export const DEBUG_CONFIG = {
 
     // Nivel inicial para debug (null = flujo normal desde menú)
     // Opciones: 'Level1Scene', 'Level2Scene', 'Level3Scene', etc.
-    START_SCENE: 'Level2Scene',
+    START_SCENE: 'Level1Scene',
 
     // Spawn point personalizado (null = spawn por defecto del nivel)
     // Ejemplo: { x: 5, y: 8 } (en tiles, no pixels)
@@ -157,4 +157,5 @@ export const SCENES = {
     LEVEL_1: "Level1Scene",
     LEVEL_2: "Level2Scene",
     LEVEL_3: "Level3Scene",
+    LEVEL_4: "Level4Scene",
 };

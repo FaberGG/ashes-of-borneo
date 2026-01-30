@@ -11,7 +11,7 @@ export const PLATFORM_TYPE = {
 };
 
 /**
- * Colores placeholder para cada tipo de plataforma
+ * Colores placeholder para cada tipo de plataforma (fallback si no hay tileset)
  */
 const PLATFORM_COLORS = {
     [PLATFORM_TYPE.GROUND]: 0x2d4a3e,    // Verde oscuro
@@ -21,16 +21,31 @@ const PLATFORM_COLORS = {
 };
 
 /**
+ * Tilesets disponibles para cada tipo de plataforma
+ */
+const PLATFORM_TILESETS = {
+    [PLATFORM_TYPE.GROUND]: ['floor1', 'floor2'],
+    [PLATFORM_TYPE.PLATFORM]: ['floor1', 'floor2'],
+    [PLATFORM_TYPE.WALL]: ['floor1', 'floor2'],
+    [PLATFORM_TYPE.CEILING]: ['floor1', 'floor2'],
+};
+
+/**
+ * Contador para alternar tilesets y dar variedad
+ */
+let tileCounter = 0;
+
+/**
  * Platform - Plataforma estática
  * Representa bloques/plataformas del nivel
- * Preparado para soportar sprites de tileset
+ * Usa tilesets si están disponibles, sino usa colores placeholder
  */
 export default class Platform extends Phaser.Physics.Arcade.Image {
-    constructor(scene, x, y, width = TILE_SIZE, height = TILE_SIZE, type = PLATFORM_TYPE.GROUND) {
-        // Crear textura antes de llamar al constructor
-        const key = Platform.getOrCreateTexture(scene, width, height, type);
+    constructor(scene, x, y, width = TILE_SIZE, height = TILE_SIZE, type = PLATFORM_TYPE.GROUND, forceTexture = null) {
+        // Obtener textura (tileset o placeholder)
+        const key = forceTexture || Platform.getTexture(scene, width, height, type);
 
-        // Llamar constructor con la textura ya creada
+        // Llamar constructor con la textura
         super(scene, x, y, key);
 
         this.scene = scene;
@@ -45,13 +60,39 @@ export default class Platform extends Phaser.Physics.Arcade.Image {
         scene.add.existing(this);
         scene.physics.add.existing(this, true); // true = static body
 
+        // Escalar la imagen al tamaño del tile
+        this.setDisplaySize(width, height);
+
         // Configurar el cuerpo físico
         this.body.setSize(width, height);
         this.body.setOffset(0, 0);
     }
 
-    static getOrCreateTexture(scene, width, height, type = PLATFORM_TYPE.GROUND) {
-        const key = `platform_${type}_${width}x${height}`;
+    /**
+     * Obtiene una textura de tileset o genera placeholder
+     */
+    static getTexture(scene, width, height, type) {
+        const tilesets = PLATFORM_TILESETS[type] || PLATFORM_TILESETS[PLATFORM_TYPE.GROUND];
+
+        // Verificar si algún tileset está cargado
+        for (const tileset of tilesets) {
+            if (scene.textures.exists(tileset)) {
+                // Alternar entre tilesets para dar variedad
+                tileCounter++;
+                const index = tileCounter % tilesets.length;
+                return tilesets[index];
+            }
+        }
+
+        // Fallback: crear textura placeholder
+        return Platform.getOrCreatePlaceholder(scene, width, height, type);
+    }
+
+    /**
+     * Crea textura placeholder si no hay tileset disponible
+     */
+    static getOrCreatePlaceholder(scene, width, height, type) {
+        const key = `platform_placeholder_${type}_${width}x${height}`;
 
         if (!scene.textures.exists(key)) {
             const graphics = scene.add.graphics();
@@ -67,19 +108,16 @@ export default class Platform extends Phaser.Physics.Arcade.Image {
             // Patrón visual según tipo (placeholder)
             graphics.lineStyle(1, 0xffffff, 0.1);
             if (type === PLATFORM_TYPE.GROUND) {
-                // Líneas horizontales para suelo
                 for (let i = 4; i < height; i += 8) {
                     graphics.moveTo(0, i);
                     graphics.lineTo(width, i);
                 }
             } else if (type === PLATFORM_TYPE.WALL) {
-                // Líneas verticales para pared
                 for (let i = 4; i < width; i += 8) {
                     graphics.moveTo(i, 0);
                     graphics.lineTo(i, height);
                 }
             } else if (type === PLATFORM_TYPE.PLATFORM) {
-                // Borde superior más visible para plataformas
                 graphics.lineStyle(3, 0xffffff, 0.3);
                 graphics.moveTo(0, 2);
                 graphics.lineTo(width, 2);
@@ -133,6 +171,18 @@ export default class Platform extends Phaser.Physics.Arcade.Image {
             widthInTiles * TILE_SIZE,
             heightInTiles * TILE_SIZE,
             PLATFORM_TYPE.PLATFORM
+        );
+    }
+
+    /**
+     * Crea un bloque de techo
+     */
+    static createCeiling(scene, x, y, widthInTiles = 1, heightInTiles = 1) {
+        return Platform.create(
+            scene, x, y,
+            widthInTiles * TILE_SIZE,
+            heightInTiles * TILE_SIZE,
+            PLATFORM_TYPE.CEILING
         );
     }
 
